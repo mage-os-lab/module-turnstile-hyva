@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+
+$scriptUrl = $block->getViewFileUrl('MageOS_TurnstileHyva::js/turnstile.js');
+?>
+<script src="<?= $escaper->escapeUrl($scriptUrl) ?>" defer></script>
