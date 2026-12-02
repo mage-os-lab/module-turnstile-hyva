@@ -26,7 +26,7 @@ No Tailwind build step is needed; the module ships no CSS.
 - Every wait has a deadline: 20 s for api.js, 120 s for a token. Widget errors, `unsupported-callback`, expiry and challenge timeouts end the wait with a message. An error delivered to a waiting submit is cleared for immediate retry; errors before submit are reported on the next attempt. Unsupported-browser errors persist.
 - A token is used once. Before handing it over the script checks its age and `turnstile.isExpired()`. After the submit it removes the temporary field and resets the widget.
 
-Duplicate-submit protection covers token acquisition only (DEC-11). Two AJAX submissions of the same form can overlap, each with its own token. The server validates each submission and its replay store permits only one successful validation per token.
+Duplicate-submit protection covers token acquisition only. Two AJAX submissions of the same form can overlap, each with its own token. The server validates each submission and its replay store permits only one successful validation per token.
 
 ### Token field and Hyvä's Google loader
 
