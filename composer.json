@@ -13,5 +13,43 @@
     "autoload": {
         "files": ["registration.php"],
         "psr-4": {"MageOS\\TurnstileHyva\\": ""}
-    }
+    },
+    "repositories": [
+        {
+            "type": "git",
+            "url": "https://github.com/mage-os-lab/module-turnstile.git"
+        },
+        {
+            "type": "git",
+            "url": "https://github.com/hyva-themes/magento2-compat-module-fallback.git"
+        },
+        {
+            "type": "git",
+            "url": "https://github.com/hyva-themes/magento2-mollie-theme-bundle.git"
+        },
+        {
+            "type": "git",
+            "url": "https://github.com/hyva-themes/magento2-order-cancellation-webapi.git"
+        },
+        {
+            "type": "git",
+            "url": "https://github.com/hyva-themes/magento2-email-module.git"
+        },
+        {
+            "type": "git",
+            "url": "https://github.com/hyva-themes/magento2-base-layout-reset.git"
+        },
+        {
+            "type": "git",
+            "url": "https://github.com/hyva-themes/magento2-theme-module.git"
+        },
+        {
+            "type": "git",
+            "url": "https://github.com/hyva-themes/magento2-default-theme.git"
+        },
+        {
+            "type": "composer",
+            "url": "https://repo.mage-os.org/"
+        }
+    ]
 }

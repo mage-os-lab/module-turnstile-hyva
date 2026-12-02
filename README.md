@@ -54,3 +54,5 @@ The PHP class itself uses `@api` types only: `Magento\ReCaptchaUi\Model\UiConfig
 - Hyvä Checkout (closed source; its reCAPTCHA integration is Google-only).
 - Custom forms that hard-code Google block aliases instead of calling the Hyvä view model.
 - Forms rendered by Magewire after page load are rendered lazily on interaction, but are untested.
+
+CI installs the package into currently supported Mage-OS versions and checks DI compilation, PHPUnit, the Magento2 coding standard and Composer advisories. The `composer.json` repository entries support CI and consumers without Packagist availability; copy them into the consuming project’s root `composer.json`, because Composer ignores dependency repositories. This package currently has no PHPUnit suite; CI runs `Test/Unit` when one is added.
