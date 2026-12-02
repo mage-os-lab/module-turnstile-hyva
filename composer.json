@@ -1,55 +1,30 @@
 {
     "name": "mage-os/module-turnstile-hyva",
-    "description": "Cloudflare Turnstile captcha type for Hyvä storefronts",
+    "description": "Cloudflare Turnstile captcha type for Hyv\u00e4 storefronts",
     "type": "magento2-module",
     "license": "OSL-3.0",
     "require": {
         "php": "~8.2.0||~8.3.0||~8.4.0||~8.5.0",
         "hyva-themes/magento2-theme-module": "^1.5",
-        "mage-os/module-turnstile": "*",
+        "mage-os/module-turnstile": "^1.0",
         "magento/framework": "*",
         "magento/module-re-captcha-ui": "^1.1"
     },
     "autoload": {
-        "files": ["registration.php"],
-        "psr-4": {"MageOS\\TurnstileHyva\\": ""}
-    },
-    "repositories": [
-        {
-            "type": "git",
-            "url": "https://github.com/mage-os-lab/module-turnstile.git"
-        },
-        {
-            "type": "git",
-            "url": "https://github.com/hyva-themes/magento2-compat-module-fallback.git"
-        },
-        {
-            "type": "git",
-            "url": "https://github.com/hyva-themes/magento2-mollie-theme-bundle.git"
-        },
-        {
-            "type": "git",
-            "url": "https://github.com/hyva-themes/magento2-order-cancellation-webapi.git"
-        },
-        {
-            "type": "git",
-            "url": "https://github.com/hyva-themes/magento2-email-module.git"
-        },
-        {
-            "type": "git",
-            "url": "https://github.com/hyva-themes/magento2-base-layout-reset.git"
-        },
-        {
-            "type": "git",
-            "url": "https://github.com/hyva-themes/magento2-theme-module.git"
-        },
-        {
-            "type": "git",
-            "url": "https://github.com/hyva-themes/magento2-default-theme.git"
-        },
-        {
-            "type": "composer",
-            "url": "https://repo.mage-os.org/"
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "MageOS\\TurnstileHyva\\": ""
         }
-    ]
+    },
+    "config": {
+        "allow-plugins": {
+            "magento/composer-dependency-version-audit-plugin": false,
+            "mage-os/composer-dependency-version-audit-plugin": false,
+            "magento/magento-composer-installer": false,
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "phpstan/extension-installer": true
+        }
+    }
 }

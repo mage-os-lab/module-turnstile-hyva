@@ -1,6 +1,6 @@
 # MageOS Turnstile for Hyvä
 
-Hyvä storefront support for the `mageos_turnstile` captcha type of [`mage-os/module-turnstile`](../module-turnstile). Every Hyvä form that already supports reCAPTCHA through `Hyva\Theme\ViewModel\ReCaptcha` renders Cloudflare Turnstile when its type in **Stores > Configuration > Security > Google reCAPTCHA Storefront** is set to Turnstile. Google types keep working on the same page.
+Hyvä storefront support for the `mageos_turnstile` captcha type of [`mage-os/module-turnstile`](https://packagist.org/packages/mage-os/module-turnstile). Every Hyvä form that already supports reCAPTCHA through `Hyva\Theme\ViewModel\ReCaptcha` renders Cloudflare Turnstile when its type in **Stores > Configuration > Security > Google reCAPTCHA Storefront** is set to Turnstile. Google types keep working on the same page.
 
 Verified with Mage-OS 4.1.0, `hyva-themes/magento2-theme-module` 1.5.5 and `hyva-themes/magento2-default-theme` 1.5.5. Hyvä Checkout is not supported.
 
@@ -58,4 +58,4 @@ The PHP class itself uses `@api` types only: `Magento\ReCaptchaUi\Model\UiConfig
 - Custom forms that hard-code Google block aliases instead of calling the Hyvä view model.
 - Forms rendered by Magewire after page load are rendered lazily on interaction, but are untested.
 
-CI installs the package into currently supported Mage-OS versions and checks DI compilation, PHPUnit, the Magento2 coding standard and Composer advisories. The `composer.json` repository entries support CI and consumers without Packagist availability; copy them into the consuming project’s root `composer.json`, because Composer ignores dependency repositories. This package currently has no PHPUnit suite; CI runs `Test/Unit` when one is added.
+CI installs the package into currently supported Mage-OS versions and checks DI compilation, PHPUnit, the Magento2 coding standard and Composer advisories. The core dependency `mage-os/module-turnstile: ^1.0` resolves from Packagist. The package declares no Composer repositories. Configure Hyvä git repositories in the consuming project; CI declares them in `.github/workflows/ci.yml`. CI gets the Mage-OS repository through Graycore’s `magento_repository` input. Companion CI cannot resolve the core dependency until it is published on Packagist. This package currently has no PHPUnit suite; CI runs `Test/Unit` when one is added.
