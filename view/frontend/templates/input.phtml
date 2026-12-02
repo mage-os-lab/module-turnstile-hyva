@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\ReCaptcha;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+use MageOS\TurnstileHyva\ViewModel\WidgetConfig;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+
+/** @var ReCaptcha $recaptcha */
+$recaptcha = $viewModels->require(ReCaptcha::class);
+/** @var WidgetConfig $widgetConfig */
+$widgetConfig = $viewModels->require(WidgetConfig::class);
+
+$formId = (string)$block->getData('form_id');
+$instanceId = (string)$block->getData('input_element_id') ?: $formId;
+$lazyFormIds = (array)$block->getData('lazy_form_ids');
+$config = $widgetConfig->getConfig(
+    $formId,
+    $recaptcha->getResultTokenFieldName($formId),
+    in_array($formId, $lazyFormIds, true)
+);
+$reservedHeight = $widgetConfig->getReservedHeight($config);
+?>
+<div id="mageos-turnstile-<?= $escaper->escapeHtmlAttr($recaptcha->calcJsInstanceSuffix($instanceId)) ?>"
+     class="mageos-turnstile<?= $reservedHeight > 0 ? ' my-4' : '' ?>"
+     data-mageos-turnstile="<?= $escaper->escapeHtmlAttr($widgetConfig->toJson($config)) ?>"
+     <?php if ($reservedHeight > 0): ?>style="min-height: <?= (int)$reservedHeight ?>px"<?php endif; ?>
+></div>
