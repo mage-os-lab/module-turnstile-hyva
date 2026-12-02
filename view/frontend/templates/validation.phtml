@@ -24,9 +24,17 @@ use Magento\Framework\View\Element\Template;
             failed: '<?= $escaper->escapeJs(__('The verification failed. Please try again.')) ?>',
             misconfigured: '<?= $escaper->escapeJs(
                 __('The verification is not available. Please contact the store.')
-            ) ?>'
+            ) ?>',
+            unsupported: '<?= $escaper->escapeJs(
+                __('The verification does not support this browser. Please use a different browser.')
+            ) ?>',
+            expired: '<?= $escaper->escapeJs(__('The verification expired. Please try again.')) ?>',
+            timeout: '<?= $escaper->escapeJs(__('The verification took too long. Please try again.')) ?>'
         };
         const mageosTurnstileFail = (code) => {
+            if (code === 'cancelled') {
+                return;
+            }
             const message = mageosTurnstileMessages[code] || mageosTurnstileMessages.failed;
             if (this.setErrorMessages) {
                 this.setErrorMessages(message);
@@ -46,7 +54,7 @@ use Magento\Framework\View\Element\Template;
             const mageosTurnstileRequest = window.mageosTurnstile.requestToken($form);
             if (mageosTurnstileRequest) {
                 mageosTurnstileRequest.then(
-                    () => (this.submitForm ? this.submitForm() : $form.requestSubmit()),
+                    () => window.mageosTurnstile.resume($form),
                     mageosTurnstileFail
                 );
             }
