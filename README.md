@@ -18,13 +18,15 @@ No Tailwind build step is needed; the module ships no CSS.
 
 - `view/frontend/layout/hyva_default.xml` declares the blocks Hyvä looks up by type: `recaptcha_input_field_mageos_turnstile` (widget container) and `recaptcha_validation_mageos_turnstile` (the JavaScript fragment Hyvä inserts into the form's `submitForm()`), plus one loader block in `before.body.end`.
 - The container carries its options as a `data-mageos-turnstile` JSON attribute. There is no inline script, so the templates need no CSP nonce or hash and work on the default and the CSP theme alike.
-- `view/frontend/web/js/turnstile.js` is the only script. It adds one `https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit` script per page, or reuses `window.turnstile` or an api.js tag that is already there. A slow api.js is never requested twice; a new script is added only after a failed download. Widgets are rendered with `turnstile.render()`:
+- `view/frontend/web/js/turnstile.js` is the only script. It adds one `https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit` script per page, or reuses `window.turnstile` or an api.js tag that is already there. A slow api.js is never requested twice; a new script is added only after failure or removal. Widgets are rendered with `turnstile.render()`:
   - on page load for a visible form whose widget is shown (`appearance` = always) or whose submit button is locked;
   - otherwise on the first `focusin`, `input` or `pointerdown` in the form, or at submit. Forms listed in the `lazy_form_ids` argument of the input block (default: `newsletter`) always wait for interaction.
   - Containers added later (Magewire, AJAX cart) are picked up by a `MutationObserver`; removed containers get `turnstile.remove()` and their pending request is dropped.
 - Without a usable token the fragment holds the submit and waits for one. With `appearance` = execute it calls `turnstile.execute()`. Once the token arrives, the form is submitted again with `requestSubmit()`, which re-runs browser validation, unless the form was closed or removed in the meantime.
-- Every wait has a deadline: 20 s for api.js, 120 s for a token. Widget errors, `unsupported-callback`, expiry and challenge timeouts end the wait with a message. A widget error is kept and reported at the next submit, which also resets the widget for a retry.
-- A token is used once. Before handing it over the script checks its age and `turnstile.isExpired()`. After the submit it resets the widget, and the form stays locked until the request carrying the token settles. For AJAX forms (authentication popup, cart coupon) the script wraps `window.fetch` and releases the lock when the request whose body contains the token completes; page-load submits release it after 60 s or on a back-forward cache restore.
+- Every wait has a deadline: 20 s for api.js, 120 s for a token. Widget errors, `unsupported-callback`, expiry and challenge timeouts end the wait with a message. An error delivered to a waiting submit is cleared for immediate retry; errors before submit are reported on the next attempt. Unsupported-browser errors persist.
+- A token is used once. Before handing it over the script checks its age and `turnstile.isExpired()`. After the submit it removes the temporary field and resets the widget.
+
+Duplicate-submit protection covers token acquisition only (DEC-11). Two AJAX submissions of the same form can overlap, each with its own token. The server validates each submission and its replay store permits only one successful validation per token.
 
 ### Token field and Hyvä's Google loader
 
@@ -40,7 +42,7 @@ Nothing in Hyvä carries an `@api` annotation. This module depends on:
 |---|---|---|
 | Block names `recaptcha_input_field_<type>`, `recaptcha_validation_<type>` and the `form_id` / `input_element_id` block data | `view/frontend/layout/hyva_default.xml`, templates | How `Hyva\Theme\ViewModel\ReCaptcha` dispatches a captcha type. |
 | The validation fragment contract: `$form`, `this.errors`, `this.hasCaptchaToken`, `this.setErrorMessages`, `window.dispatchMessages` | `view/frontend/templates/validation.phtml` | Variables of the Hyvä form components the fragment runs in. |
-| Hyvä forms submitting through a `submit` event handler, and the popup and cart coupon form posting their token in a `fetch()` body | `view/frontend/web/js/turnstile.js` | `requestSubmit()` resumes a held submit; the `fetch` wrapper releases the submission lock. |
+| Hyvä forms submitting through a `submit` event handler and capturing token fields synchronously | `view/frontend/web/js/turnstile.js` | `requestSubmit()` resumes a held submit; temporary token fields are removed after the synchronous handler. |
 | `Hyva\Theme\ViewModel\ReCaptcha::getResultTokenFieldName()`, `calcJsInstanceSuffix()` | `view/frontend/templates/input.phtml` | Token field name and container id, the same way Hyvä's Google templates use them. |
 | `Hyva\Theme\Model\ViewModelRegistry` (`$viewModels`), `Hyva\Theme\ViewModel\HyvaCsp` | templates | Hyvä template variables. |
 | Layout handle `hyva_default` | `view/frontend/layout/hyva_default.xml` | Added by Hyvä on Hyvä themes only, which keeps the blocks off Luma. |
@@ -51,6 +53,7 @@ The PHP class itself uses `@api` types only: `Magento\ReCaptchaUi\Model\UiConfig
 
 ## Not covered
 
+- Stock Hyvä templates finish with `$form.submit()`, so the submit button's name/value is omitted from the POST with or without Turnstile, even though the resumed submit event preserves its submitter.
 - Hyvä Checkout (closed source; its reCAPTCHA integration is Google-only).
 - Custom forms that hard-code Google block aliases instead of calling the Hyvä view model.
 - Forms rendered by Magewire after page load are rendered lazily on interaction, but are untested.
