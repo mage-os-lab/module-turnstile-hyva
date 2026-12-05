@@ -55,7 +55,7 @@ jobs:
           extensions: bcmath, ctype, curl, dom, fileinfo, filter, ftp, gd, hash, iconv, intl, mbstring, openssl, pdo_mysql, simplexml, soap, sockets, sodium, tokenizer, xmlwriter, xsl, zip
           mode: extension
           magento_version: ${{ matrix.magento }}
-          magento_repository: ${{ matrix.repository }}
+          magento_repository: https://repo.mage-os.org/
       - name: Add dependency repositories to the Mage-OS root
         working-directory: ${{ steps.setup-magento.outputs.path }}
         run: |
@@ -126,7 +126,7 @@ jobs:
           tools: composer:v${{ matrix.composer }}
           mode: extension
           magento_version: ${{ matrix.magento }}
-          magento_repository: ${{ matrix.repository }}
+          magento_repository: https://repo.mage-os.org/
       - name: Resolve dependencies without installing them
         working-directory: ${{ steps.setup-magento.outputs.path }}
         run: |
