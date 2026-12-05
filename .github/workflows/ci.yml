@@ -16,16 +16,16 @@ concurrency:
 
 jobs:
   compute-matrix:
-    name: Supported Mage-OS versions
+    name: Supported versions
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       matrix: ${{ steps.supported.outputs.matrix }}
     steps:
-      - uses: graycoreio/github-actions-magento2/supported-version@4de1565d1732187111b6d2eeb23c0ee3a9fc23b7 # v8.12.0 (Lab baseline)
+      - uses: graycoreio/github-actions-magento2/supported-version@25def119d7a0f0aa5164e4780a604fb42b259d04 # v9.3.0 (Lab baseline)
         id: supported
         with:
-          project: mage-os
+          project: ecosystem
           kind: currently-supported
 
   compile:
@@ -47,7 +47,7 @@ jobs:
           tools: composer:v${{ matrix.composer }}
           coverage: none
       # Graycore v8.12.0 forwards coverage to extensions; leave coverage unset here.
-      - uses: graycoreio/github-actions-magento2/setup-magento@4de1565d1732187111b6d2eeb23c0ee3a9fc23b7 # v8.12.0 (Lab baseline)
+      - uses: graycoreio/github-actions-magento2/setup-magento@25def119d7a0f0aa5164e4780a604fb42b259d04 # v9.3.0 (Lab baseline)
         id: setup-magento
         with:
           php-version: ${{ matrix.php }}
@@ -55,7 +55,7 @@ jobs:
           extensions: bcmath, ctype, curl, dom, fileinfo, filter, ftp, gd, hash, iconv, intl, mbstring, openssl, pdo_mysql, simplexml, soap, sockets, sodium, tokenizer, xmlwriter, xsl, zip
           mode: extension
           magento_version: ${{ matrix.magento }}
-          magento_repository: https://repo.mage-os.org/
+          magento_repository: ${{ matrix.repository }}
       - name: Add dependency repositories to the Mage-OS root
         working-directory: ${{ steps.setup-magento.outputs.path }}
         run: |
@@ -72,7 +72,7 @@ jobs:
         working-directory: ${{ steps.setup-magento.outputs.path }}
         run: >-
           composer require "mage-os/module-turnstile:dev-main as 1.0.0" "mage-os/module-turnstile-hyva:@dev" --no-install --no-interaction
-      - uses: graycoreio/github-actions-magento2/cache-magento@4de1565d1732187111b6d2eeb23c0ee3a9fc23b7 # v8.12.0 (Lab baseline)
+      - uses: graycoreio/github-actions-magento2/cache-magento@25def119d7a0f0aa5164e4780a604fb42b259d04 # v9.3.0 (Lab baseline)
         with:
           composer_cache_key: ${{ matrix.magento }}
           working-directory: ${{ steps.setup-magento.outputs.path }}
@@ -81,7 +81,7 @@ jobs:
         run: composer install --no-interaction --no-progress --prefer-dist
         env:
           COMPOSER_MIRROR_PATH_REPOS: '1'
-      - uses: graycoreio/github-actions-magento2/setup-di-compile@4de1565d1732187111b6d2eeb23c0ee3a9fc23b7 # v8.12.0 (Lab baseline)
+      - uses: graycoreio/github-actions-magento2/setup-di-compile@25def119d7a0f0aa5164e4780a604fb42b259d04 # v9.3.0 (Lab baseline)
         with:
           path: ${{ steps.setup-magento.outputs.path }}
       - name: Run package unit tests when present
@@ -118,7 +118,7 @@ jobs:
           tools: composer:v${{ matrix.composer }}
           coverage: none
       # Graycore v8.12.0 forwards coverage to extensions; leave coverage unset here.
-      - uses: graycoreio/github-actions-magento2/setup-magento@4de1565d1732187111b6d2eeb23c0ee3a9fc23b7 # v8.12.0 (Lab baseline)
+      - uses: graycoreio/github-actions-magento2/setup-magento@25def119d7a0f0aa5164e4780a604fb42b259d04 # v9.3.0 (Lab baseline)
         id: setup-magento
         with:
           php-version: ${{ matrix.php }}
@@ -126,7 +126,7 @@ jobs:
           tools: composer:v${{ matrix.composer }}
           mode: extension
           magento_version: ${{ matrix.magento }}
-          magento_repository: https://repo.mage-os.org/
+          magento_repository: ${{ matrix.repository }}
       - name: Resolve dependencies without installing them
         working-directory: ${{ steps.setup-magento.outputs.path }}
         run: |
