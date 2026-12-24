@@ -456,6 +456,11 @@ test('existing foreign api.js tag is reused without injecting a duplicate', asyn
     observersReleased(env);
 });
 
+test('render passes the form action to the provider', async () => {
+    const env = await waiting({config: {action: 'contact'}});
+    assert.equal(env.callbacks[0].action, 'contact');
+});
+
 test('container added after init is set up and renders on load', async () => {
     const env = harness();
     const form = env.document.body.appendChild(env.document.createElement('form'));
