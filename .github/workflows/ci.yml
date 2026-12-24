@@ -144,3 +144,18 @@ jobs:
       - name: Audit resolved dependencies
         working-directory: ${{ steps.setup-magento.outputs.path }}
         run: composer audit --locked --no-dev --abandoned=report
+
+  javascript-unit-tests:
+    name: JavaScript token lifecycle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Run JavaScript unit tests
+        run: node --test "Test/Unit/Js/**/*.test.js"
