@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+use Hyva\Theme\ViewModel\HyvaCsp;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var HyvaCsp $hyvaCsp */
+
+// Bare JavaScript, inserted by Hyvä into the form component's submitForm(): reads $form, sets this.errors.
+?>
+<?php if ($block->getData('render_script_tag')): ?>
+<script>
+<?php endif; ?>
+    this.errors = 1;
+    {
+        const mageosTurnstileMessages = {
+            unavailable: '<?= $escaper->escapeJs(
+                __('The verification could not be loaded. Please check your connection and try again.')
+            ) ?>',
+            failed: '<?= $escaper->escapeJs(__('The verification failed. Please try again.')) ?>',
+            misconfigured: '<?= $escaper->escapeJs(
+                __('The verification is not available. Please contact the store.')
+            ) ?>',
+            unsupported: '<?= $escaper->escapeJs(
+                __('The verification does not support this browser. Please use a different browser.')
+            ) ?>',
+            expired: '<?= $escaper->escapeJs(__('The verification expired. Please try again.')) ?>',
+            timeout: '<?= $escaper->escapeJs(__('The verification took too long. Please try again.')) ?>'
+        };
+        const mageosTurnstileFail = (code) => {
+            if (code === 'cancelled') {
+                return;
+            }
+            const message = mageosTurnstileMessages[code] || mageosTurnstileMessages.failed;
+            if (this.setErrorMessages) {
+                this.setErrorMessages(message);
+                this.displayErrorMessage = true;
+            } else if (window.dispatchMessages) {
+                window.dispatchMessages([{type: 'error', text: message}], 5000);
+            }
+        };
+
+        if (!window.mageosTurnstile) {
+            mageosTurnstileFail('unavailable');
+        } else if (window.mageosTurnstile.takeToken($form)) {
+            this.errors = 0;
+            this.hasCaptchaToken = 1;
+        } else {
+            this.hasCaptchaToken = 0;
+            const mageosTurnstileRequest = window.mageosTurnstile.requestToken($form);
+            if (mageosTurnstileRequest) {
+                mageosTurnstileRequest.then(
+                    () => window.mageosTurnstile.resume($form),
+                    mageosTurnstileFail
+                );
+            }
+        }
+    }
+<?php if ($block->getData('render_script_tag')): ?>
+</script>
+    <?php $hyvaCsp->registerInlineScript() ?>
+<?php endif; ?>

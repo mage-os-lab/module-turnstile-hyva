@@ -5,7 +5,10 @@
     "license": "OSL-3.0",
     "require": {
         "php": "~8.2.0||~8.3.0||~8.4.0||~8.5.0",
-        "magento/framework": "*"
+        "hyva-themes/magento2-theme-module": "^1.5",
+        "mage-os/module-turnstile": "^1.0",
+        "magento/framework": "*",
+        "magento/module-re-captcha-ui": "^1.1"
     },
     "autoload": {
         "files": [

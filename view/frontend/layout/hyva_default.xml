@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <block name="recaptcha_input_field_mageos_turnstile"
+               template="MageOS_TurnstileHyva::input.phtml">
+            <arguments>
+                <argument name="lazy_form_ids" xsi:type="array">
+                    <item name="newsletter" xsi:type="string">newsletter</item>
+                </argument>
+            </arguments>
+        </block>
+        <block name="recaptcha_validation_mageos_turnstile"
+               template="MageOS_TurnstileHyva::validation.phtml"/>
+        <referenceContainer name="before.body.end">
+            <block name="mageos_turnstile_loader" template="MageOS_TurnstileHyva::loader.phtml"/>
+        </referenceContainer>
+    </body>
+</page>
