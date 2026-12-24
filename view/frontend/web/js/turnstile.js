@@ -378,28 +378,28 @@
     };
 
     /**
-     * Treat visibility attributes on the form/ancestors as lifecycle boundaries, even if a popup
-     * closes and reopens before observer delivery. This deliberately cancels on class/style changes
-     * rather than guessing which theme-specific class hides a popup.
+     * Cancel the pending request once the shopper has left the form: a closed popup, a hidden ancestor or
+     * removed markup. Other class or style changes on the page must not cancel it.
      */
     const watchAbandonment = (widget, form) => {
-        const observer = new MutationObserver(() => cancelRequest(widget));
+        const isGone = () => !form.isConnected || !isVisible(form);
+        const cancelWhenGone = () => {
+            if (isGone()) {
+                cancelRequest(widget);
+            }
+        };
+        const observer = new MutationObserver(cancelWhenGone);
         for (let element = form; element; element = element.parentElement) {
             observer.observe(element, {
                 attributes: true,
                 attributeFilter: ['class', 'style', 'hidden', 'open', 'aria-hidden', 'inert']
             });
         }
-        const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
-            if (!form.isConnected || !isVisible(form)) {
-                cancelRequest(widget);
-            }
-        }) : null;
+        const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(cancelWhenGone) : null;
         if (resize) {
             resize.observe(form);
         }
-        widget.request.abandoned = () => observer.takeRecords().length > 0
-            || !form.isConnected || !isVisible(form);
+        widget.request.abandoned = isGone;
         widget.request.cleanup = () => {
             observer.disconnect();
             if (resize) {
