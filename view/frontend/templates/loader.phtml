@@ -2,11 +2,20 @@
 
 declare(strict_types=1);
 
+use Hyva\Theme\Model\ViewModelRegistry;
 use Magento\Framework\Escaper;
 use Magento\Framework\View\Element\Template;
+use MageOS\TurnstileHyva\ViewModel\ScriptLoader;
 
 /** @var Template $block */
 /** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+
+/** @var ScriptLoader $scriptLoader */
+$scriptLoader = $viewModels->require(ScriptLoader::class);
+if (!$scriptLoader->shouldLoad()) {
+    return;
+}
 
 $scriptUrl = $block->getViewFileUrl('MageOS_TurnstileHyva::js/turnstile.js');
 ?>
